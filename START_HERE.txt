@@ -1,0 +1,5 @@
+SFT LEARNING LAB V10
+1. Extract ZIP. Double-click index.html for local study.
+2. For GitHub Pages upload index.html, css, js, assets (not the ZIP) to a public repository. Settings > Pages > main > / (root) > Save.
+3. Click EN at top for English revision notes, then සිං to switch back.
+4. Tutor Auto mode works without key for local notes and optional Wikipedia search. Generative AI needs a separate backend and key. See README.md for GitHub and optional Cloudflare hosted AI instructions. Never upload secrets.
