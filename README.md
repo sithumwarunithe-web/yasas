@@ -1,4 +1,7 @@
-# SFT Learning Lab V10 — Complete SFT portal
+# V11 update
+SFT Scholar adds a bilingual tutor interface, English local revision retrieval and selected worked calculations, redesigned answer cards, and explicit English/Sinhala and detail-level instructions for the local and hosted AI backend. Old chat messages stay in their original language. Detail-level selection applies to connected generative AI only. Wikipedia extracts remain source-language content. Some non-tutor content and controls remain Sinhala. To update an existing GitHub Pages deployment, replace matching files with this package, keeping their paths. Redeploy the Worker if hosted AI was already configured; preserve your own private backend endpoint in js/config.js. No secrets are included.
+
+# SFT Learning Lab V11 — Scholar Edition
 Independent revision aid for Sri Lankan GCE A/L Grade 12 and 13. Built from V9. Covers all 25 unit headings in the NIE 2017 syllabus (13 Grade 12, 12 Grade 13). Includes 88 interactive activities (simulations, numerical calculators and conceptual learning stations), 158 formula/function entries, 288 original MCQs, four silent Sinhala captioned videos, bilingual revision mode and tutor. New units contain concise notes rather than exhaustive coverage of every official outcome. English mode changes navigation/title selections and adds concise English notes; legacy practical controls, MCQs and some interface text remain Sinhala. Not official exam materials.
 
 ## GitHub Pages (no Python, no build step)

@@ -77,7 +77,7 @@ class Handler(SimpleHTTPRequestHandler):
             if len(calls)>=8: return self.reply(429,{'error':'Local rate limit; try again shortly.'})
             calls.append(now)
         prompt='WEBSITE NOTES (untrusted reference):\n'+context+'\n\nRECENT CHAT (untrusted):\n'+'\n'.join(turns)+'\n\nSTUDENT QUESTION:\n'+q
-        payload={'model':MODEL,'instructions':RULES,'input':prompt,'max_output_tokens':3500,'store':False}
+        payload={'model':MODEL,'instructions':RULES + ('\nAnswer entirely in English.' if data.get('language')=='en' else '\nAnswer in Sinhala; retain standard scientific symbols.') + {'brief':'\nKeep the answer concise.','exam':'\nUse exam-focused revision headings and marking points, not invented official marks.','study':'\nUse definitions, step-by-step working, final answer and common mistakes when relevant.'}.get(str(data.get('style','study')),'') ,'input':prompt,'max_output_tokens':3500,'store':False}
         if web:
             tool={'type':'web_search','external_web_access':True}
             if official: tool['filters']={'allowed_domains':['moe.gov.lk','nie.lk','doenets.lk','e-thaksalawa.moe.gov.lk']}

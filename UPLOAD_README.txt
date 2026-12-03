@@ -1,0 +1,1 @@
+Optional: install GitHub CLI and run UPLOAD_YASAS.bat to update sithumwarunithe-web/yasas. Existing main branch required. Review before uploading. If you configured a hosted endpoint, preserve your own js/config.js. No API keys should be committed.
