@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="si" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SFT Learning Lab • V10 Complete SFT</title>
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23075eb6'/%3E%3Cpath d='M10 3v6l-4 8a1.5 1.5 0 0 0 1.4 2h9.2a1.5 1.5 0 0 0 1.4-2l-4-8V3' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('sftPortalTheme')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/animations.css">
+<link rel="stylesheet" href="css/studio.css"><link rel="stylesheet" href="css/ui-refresh.css"><link rel="stylesheet" href="css/portal.css"><link rel="stylesheet" href="css/tutor.css"><link rel="stylesheet" href="css/complete.css"></head>
+<body>
+<div id="rp"></div>
+<aside class="side" id="side" aria-label="Navigation">
+<a class="brand" href="#dash"><span class="logo" id="logo"></span><div><b>SFT Learning Lab</b><small>සිංහල මාධ්‍යය</small></div></a>
+<div class="sbar"><div class="meter"><div id="bar"></div></div><small id="progress" class="mut"></small><input id="search" placeholder="පාඩමක් සොයන්න…" aria-label="Search lessons"></div>
+<a class="ni" data-h="#dash" href="#dash" title="Dashboard"><span id="i-dash"></span><span class="lbl">මුල් පිටුව</span></a>
+<a class="ni" href="#all">▦ <span class="lbl">සියලු පාඩම්</span></a><div class="st">පාඩම්</div><div id="lnav"></div>
+<div class="st">මෙවලම්</div><a class="ni tutor-nav" data-h="#tutor" href="#tutor" title="විද්‍යා සහායකයා"><span>✧</span><span class="lbl">SFT විද්‍යා සහායකයා</span></a>
+<a class="ni" data-h="#labs" href="#labs" title="Virtual Laboratory"><span id="i-labs"></span><span class="lbl">අතථ්‍ය විද්‍යාගාරය</span></a>
+<a class="ni" data-h="#formulas" href="#formulas" title="Formula Library"><span id="i-formulas"></span><span class="lbl">සූත්‍ර එකතුව</span></a>
+<a class="ni" data-h="#mcq" href="#mcq" title="MCQ Practice"><span id="i-mcq"></span><span class="lbl">MCQ පුහුණුව</span></a>
+<a class="ni" data-h="#progress" href="#progress" title="Study Progress"><span id="i-progress"></span><span class="lbl">අධ්‍යයන ප්‍රගතිය</span></a>
+<a class="ni" data-h="#settings" href="#settings" title="Settings"><span id="i-settings"></span><span class="lbl">සැකසුම්</span></a>
+<div class="st">අමතර අධ්‍යයනය</div><a class="ni" data-h="#chemistry" href="#chemistry">⚗ <span class="lbl">රසායන විද්‍යාව</span></a><a class="ni" data-h="#videos" href="#videos">▷ <span class="lbl">සිංහල වීඩියෝ</span></a><div class="st">අධ්‍යයන මෙවලම්</div><a class="ni" data-h="#exam" href="#exam">◇ <span class="lbl">පරීක්ෂණ මධ්‍යස්ථානය</span></a><a class="ni" data-h="#calculator" href="#calculator">◇ <span class="lbl">විද්‍යාත්මක ගණකය</span></a><a class="ni" data-h="#planner" href="#planner">◇ <span class="lbl">අධ්‍යයන සැලසුම</span></a><a class="ni" data-h="#notes" href="#notes">◇ <span class="lbl">මගේ සටහන්</span></a><a class="ni" data-h="#bookmarks" href="#bookmarks">◇ <span class="lbl">සුරැකි දෑ</span></a></aside>
+<div class="scrim" onclick="document.body.classList.remove('open')"></div>
+<main id="mainwrap"><div class="top"><button class="ibtn" id="tgl" onclick="toggleSide()" aria-label="Toggle sidebar"></button><span class="sp"></span><button class="ibtn" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})" title="Full screen">⛶</button><button class="ibtn" id="thm" onclick="setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')" aria-label="Toggle theme"></button></div><div id="main"></div></main>
+
+<script src="js/lessons.js"></script>
+<script src="js/practicals.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/formulas.js"></script>
+<script src="js/calculator.js"></script>
+<script src="js/curriculum.js"></script>
+<script src="js/legacy.js"></script>
+<script src="js/app.js"></script><script src="js/studio.js"></script><script src="js/ui-refresh.js"></script>
+<script src="js/config.js"></script><script src="js/tutor.js"></script><script src="js/portal.js"></script><script src="js/complete.js"></script></body></html>
