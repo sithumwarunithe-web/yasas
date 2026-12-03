@@ -1,43 +1,82 @@
-# Simple workflow for deploying static content to GitHub Pages
-name: Deploy static content to Pages
-
+name: Deploy SFT website and hosted AI
 on:
-  # Runs on pushes targeting the default branch
   push:
     branches: ["main"]
-
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
-
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
   pages: write
   id-token: write
-
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
 concurrency:
-  group: "pages"
+  group: pages
   cancel-in-progress: false
-
 jobs:
-  # Single deploy job since we're just deploying
   deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-      - name: Upload artifact
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Prepare public website only
+        run: |
+          mkdir -p public-site
+          cp -r index.html OPEN_TUTOR.html css js assets public-site/
+          touch public-site/.nojekyll
+      - name: Deploy hosted AI and connect website
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          SFT_ACCESS_CODE: ${{ secrets.SFT_ACCESS_CODE }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" || -z "$OPENAI_API_KEY" || -z "$SFT_ACCESS_CODE" ]]; then
+            echo "::notice::Hosted AI credentials are incomplete. Publishing the existing local study site configuration."
+            exit 0
+          fi
+          if [[ ${#SFT_ACCESS_CODE} -lt 16 ]]; then
+            echo "::error::Study access code must contain at least 16 characters."
+            exit 1
+          fi
+          umask 077
+          secret_file="$(mktemp "$RUNNER_TEMP/sft-secrets.XXXXXX.json")"
+          log_file="$(mktemp "$RUNNER_TEMP/sft-deploy.XXXXXX")"
+          trap 'rm -f "$secret_file" "$log_file"' EXIT
+          python - "$secret_file" <<'PY'
+          import os,json,sys
+          with open(sys.argv[1],"w") as f:
+              json.dump({k:os.environ[k] for k in ("OPENAI_API_KEY","SFT_ACCESS_CODE")},f)
+          PY
+          npx --yes wrangler@4 deploy --config backend/wrangler.toml --secrets-file "$secret_file" | tee "$log_file"
+          endpoint="$(grep -oE 'https://sft-yasas-scholar\.[a-z0-9-]+\.workers\.dev' "$log_file" | tail -n1)"
+          test -n "$endpoint"
+          export SFT_ENDPOINT="$endpoint"
+          python - <<'PY'
+          import os,json,urllib.request,time
+          url=os.environ["SFT_ENDPOINT"]
+          req=urllib.request.Request(url+"/api/status",headers={"Origin":"https://sithumwarunithe-web.github.io","Authorization":"Bearer "+os.environ["SFT_ACCESS_CODE"]})
+          for i in range(5):
+              try:
+                  with urllib.request.urlopen(req,timeout=15) as r:
+                      assert json.load(r)["enabled"] is True
+                  break
+              except Exception:
+                  if i==4: raise
+                  time.sleep(3)
+          with open("public-site/js/config.js","w") as f:
+              f.write("window.SFT_PUBLIC_CONFIG = "+json.dumps({"aiEndpoint":url})+";\n")
+          print("Hosted AI status verified; public endpoint configured.")
+          PY
+      - name: Upload website artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
-          path: '.'
+          path: public-site
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v4
