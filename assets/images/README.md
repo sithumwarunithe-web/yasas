@@ -1,0 +1,1 @@
+Educational illustrations are embedded SVG generated locally in JavaScript, rather than external image downloads. No network is needed to display them. Diagrams are schematic, not photographs or certified instrument replicas.
