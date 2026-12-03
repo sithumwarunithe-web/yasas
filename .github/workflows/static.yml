@@ -58,17 +58,31 @@ jobs:
           test -n "$endpoint"
           export SFT_ENDPOINT="$endpoint"
           python - <<'PY'
-          import os,json,urllib.request,time
+          import os,json,subprocess,time
           url=os.environ["SFT_ENDPOINT"]
-          req=urllib.request.Request(url+"/api/status",headers={"Origin":"https://sithumwarunithe-web.github.io","Authorization":"Bearer "+os.environ["SFT_ACCESS_CODE"]})
           for i in range(5):
+              result=subprocess.run(["curl","--silent","--show-error","--max-time","20",
+                  "--header","Origin: https://sithumwarunithe-web.github.io",
+                  "--header","Authorization: Bearer "+os.environ["SFT_ACCESS_CODE"],
+                  "--write-out","\\n%{http_code}",url+"/api/status"],
+                  capture_output=True,text=True)
+              body,_,status=result.stdout.rpartition("\n")
               try:
-                  with urllib.request.urlopen(req,timeout=15) as r:
-                      assert json.load(r)["enabled"] is True
+                  data=json.loads(body)
+              except ValueError:
+                  data={}
+              if result.returncode==0 and status=="200" and isinstance(data,dict) and data.get("enabled") is True:
                   break
-              except Exception:
-                  if i==4: raise
-                  time.sleep(3)
+              print("AI status check HTTP "+(status if status.isdigit() else "unavailable"))
+              if "1010" in body:
+                  print("Cloudflare browser integrity check denied the request.")
+              elif isinstance(data,dict) and data.get("error") in ("Origin not allowed","Hosted AI is not configured","Study access code required"):
+                  print(data["error"])
+              elif "cloudflareaccess.com" in body or status in ("301","302","303","307","308"):
+                  print("Check whether Cloudflare Access protects the Worker hostname.")
+              if i==4:
+                  raise SystemExit("Hosted AI status check failed; website deployment stopped.")
+              time.sleep(4)
           with open("public-site/js/config.js","w") as f:
               f.write("window.SFT_PUBLIC_CONFIG = "+json.dumps({"aiEndpoint":url})+";\n")
           print("Hosted AI status verified; public endpoint configured.")
