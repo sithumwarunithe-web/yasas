@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-echo SFT Learning Lab V10 - Auto Tutor
+echo SFT Learning Lab V12 - Scholar Studio
 where py >nul 2>&1
 if not errorlevel 1 (
   py -3 -c "import sys; assert sys.version_info >= (3,10)" >nul 2>&1

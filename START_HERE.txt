@@ -1,5 +1,6 @@
-SFT LEARNING LAB V10
-1. Extract ZIP. Double-click index.html for local study.
-2. For GitHub Pages upload index.html, css, js, assets (not the ZIP) to a public repository. Settings > Pages > main > / (root) > Save.
-3. Click EN at top for English revision notes, then සිං to switch back.
-4. Tutor Auto mode works without key for local notes and optional Wikipedia search. Generative AI needs a separate backend and key. See README.md for GitHub and optional Cloudflare hosted AI instructions. Never upload secrets.
+SFT Learning Lab V12 - Scholar Studio
+1. Open index.html for local notes and practice MCQs.
+2. For AI, install Python 3.10+; run SETUP_AI_CONFIG.bat.
+3. Enter your own API key in the private JSON file and save. Do not share it.
+4. Run START_AI.bat and use the opened website at localhost:8765/#tutor.
+5. For GitHub Pages use the instructions in README.md. A separate hosted Worker is necessary for online AI.

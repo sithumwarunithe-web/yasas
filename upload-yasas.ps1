@@ -19,6 +19,7 @@ $entries = @()
 $files = Get-ChildItem -LiteralPath $PSScriptRoot -File -Recurse -Force | Where-Object { $_.Name -notin @('UPLOAD_YASAS.bat','upload-yasas.ps1','UPLOAD_README.txt') }
 foreach ($file in $files) {
   $rel = $file.FullName.Substring($PSScriptRoot.Length+1).Replace('\','/')
+  if ($rel -notmatch '^(css/|js/|assets/|index\.html$|OPEN_TUTOR\.html$|\.nojekyll$|README\.md$)') { continue }
   if ($rel -match '(^|/)\.git(/|$)|(^|/)\.env($|\.)|\.key$|(^|/)__pycache__(/|$)') { continue }
   Write-Host "Uploading $rel"
   $json = @{content=[Convert]::ToBase64String([IO.File]::ReadAllBytes($file.FullName));encoding='base64'} | ConvertTo-Json -Compress
@@ -29,7 +30,7 @@ foreach ($file in $files) {
 $json = @{base_tree=$tree;tree=$entries} | ConvertTo-Json -Depth 8 -Compress
 $newtree = $json | & $gh api --method POST "repos/$repo/git/trees" --input - --jq '.sha'
 if ($LASTEXITCODE -ne 0) { throw 'Tree creation failed' }
-$json = @{message='Publish SFT Learning Lab V11';tree=$newtree.Trim();parents=@($head)} | ConvertTo-Json -Compress
+$json = @{message='Publish SFT Learning Lab V12';tree=$newtree.Trim();parents=@($head)} | ConvertTo-Json -Compress
 $commit = $json | & $gh api --method POST "repos/$repo/git/commits" --input - --jq '.sha'
 if ($LASTEXITCODE -ne 0) { throw 'Commit creation failed' }
 GH api --method PATCH "repos/$repo/git/refs/heads/main" -f "sha=$($commit.Trim())" -F force=false | Out-Null
