@@ -31,12 +31,11 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           SFT_ACCESS_CODE: ${{ secrets.SFT_ACCESS_CODE }}
         shell: bash
         run: |
           set -euo pipefail
-          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" || -z "$OPENAI_API_KEY" || -z "$SFT_ACCESS_CODE" ]]; then
+          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" || -z "$SFT_ACCESS_CODE" ]]; then
             echo "::notice::Hosted AI credentials are incomplete. Publishing the existing local study site configuration."
             exit 0
           fi
@@ -51,7 +50,7 @@ jobs:
           python - "$secret_file" <<'PY'
           import os,json,sys
           with open(sys.argv[1],"w") as f:
-              json.dump({k:os.environ[k] for k in ("OPENAI_API_KEY","SFT_ACCESS_CODE")},f)
+              json.dump({k:os.environ[k] for k in ("SFT_ACCESS_CODE",)},f)
           PY
           npx --yes wrangler@4 deploy --config backend/wrangler.toml --secrets-file "$secret_file" | tee "$log_file"
           endpoint="$(grep -oE 'https://sft-yasas-scholar\.[a-z0-9-]+\.workers\.dev' "$log_file" | tail -n1)"
@@ -70,7 +69,7 @@ jobs:
                   data=json.loads(body)
               except ValueError:
                   data={}
-              if result.returncode==0 and status=="200" and isinstance(data,dict) and data.get("enabled") is True and data.get("public") is True:
+              if result.returncode==0 and status=="200" and isinstance(data,dict) and data.get("enabled") is True and data.get("public") is True and data.get("provider") == "Cloudflare Workers AI":
                   break
               print("AI status check HTTP "+(status if status.isdigit() else "unavailable"))
               if "1010" in body:
