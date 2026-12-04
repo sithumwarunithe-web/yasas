@@ -1,0 +1,52 @@
+name: SFT content maintenance
+on:
+  schedule:
+    - cron: '20 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      ai_review:
+        description: 'Run AI scientific review (uses API credits)'
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths:
+      - 'js/lessons.js'
+      - 'js/curriculum.js'
+      - 'js/practicals.js'
+      - 'js/quiz.js'
+      - 'js/calculator.js'
+      - 'maintenance/**'
+      - '.github/workflows/maintenance.yml'
+permissions:
+  contents: read
+concurrency:
+  group: sft-maintenance
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate all browser JavaScript syntax
+        run: |
+          for f in js/*.js; do node --check "$f"; done
+      - name: Check lesson structure, MCQ answers and sample calculations
+        run: node maintenance/audit.cjs
+      - name: AI scientific review (suggestions only)
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.ai_review) || (github.event_name == 'schedule' && vars.SFT_AI_AUTO_REVIEW == 'true') }}
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: node maintenance/ai-review.cjs
+      - name: Save maintenance report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sft-maintenance-report
+          path: review-output/
+          if-no-files-found: warn
+          retention-days: 14
