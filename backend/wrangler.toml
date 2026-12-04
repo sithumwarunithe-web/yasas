@@ -6,7 +6,7 @@ preview_urls = false
 
 [vars]
 ALLOWED_ORIGIN = "https://sithumwarunithe-web.github.io"
-OPENAI_MODEL = "gpt-4.1-mini"
+AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
 
 PUBLIC_AI = "true"
 
@@ -17,3 +17,6 @@ class_name = "StudyQuota"
 [[migrations]]
 tag = "public-quota-v1"
 new_sqlite_classes = ["StudyQuota"]
+
+[ai]
+binding = "AI"
