@@ -63,7 +63,6 @@ jobs:
           for i in range(5):
               result=subprocess.run(["curl","--silent","--show-error","--max-time","20",
                   "--header","Origin: https://sithumwarunithe-web.github.io",
-                  "--header","Authorization: Bearer "+os.environ["SFT_ACCESS_CODE"],
                   "--write-out","\\n%{http_code}",url+"/api/status"],
                   capture_output=True,text=True)
               body,_,status=result.stdout.rpartition("\n")
@@ -71,7 +70,7 @@ jobs:
                   data=json.loads(body)
               except ValueError:
                   data={}
-              if result.returncode==0 and status=="200" and isinstance(data,dict) and data.get("enabled") is True:
+              if result.returncode==0 and status=="200" and isinstance(data,dict) and data.get("enabled") is True and data.get("public") is True:
                   break
               print("AI status check HTTP "+(status if status.isdigit() else "unavailable"))
               if "1010" in body:
